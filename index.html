@@ -11,7 +11,7 @@
     color: #1c2420;
     margin: 0;
     padding: 12px;
-    padding-bottom: 70px;
+    padding-bottom: 80px;
   }
   .wrap {
     max-width: 700px;
@@ -91,7 +91,7 @@
     font-weight: bold;
     margin-bottom: 4px;
   }
-  input, select {
+  input, select, textarea {
     width: 100%;
     box-sizing: border-box;
     padding: 10px;
@@ -99,6 +99,11 @@
     border-radius: 8px;
     font-size: 15px;
     background: #ffffff;
+    font-family: inherit;
+  }
+  textarea {
+    min-height: 110px;
+    font-size: 12px;
   }
   .opt-row {
     display: flex;
@@ -107,8 +112,8 @@
   }
   .opt-btn {
     flex: 1;
-    padding: 11px 8px;
-    border: 1px solid #14532d;
+    padding: 12px 8px;
+    border: 2px solid #14532d;
     background: #ffffff;
     color: #14532d;
     border-radius: 8px;
@@ -120,6 +125,13 @@
   .opt-btn.active {
     background: #14532d;
     color: #ffffff;
+  }
+  .direct-box {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
   }
   .btn-main {
     width: 100%;
@@ -296,10 +308,10 @@
       </div>
     </div>
 
-    <div id="directArea" class="hide">
-      <div class="field">
+    <div id="directArea" class="direct-box hide">
+      <div class="field" style="margin-bottom:0;">
         <label for="directVal">مبلغ الزكاة المستحق (إدخال مباشر)</label>
-        <input type="number" id="directVal" inputmode="decimal" step="0.01" placeholder="اكتب مبلغ الزكاة مباشرة">
+        <input type="number" id="directVal" inputmode="decimal" step="0.01" placeholder="اكتب مبلغ الزكاة المستحق مباشرة">
       </div>
     </div>
 
@@ -407,11 +419,23 @@
 
   <div id="panel-files" class="box hide">
     <h2>نسخة احتياطية وتصدير Excel</h2>
-    <button type="button" id="backupBtn" class="btn-main">حفظ نسخة احتياطية (JSON)</button>
+
+    <button type="button" id="backupBtn" class="btn-main">تحميل ملف نسخة احتياطية (JSON)</button>
+
     <div class="field gap">
-      <label for="restoreFile">استرجاع نسخة احتياطية (JSON)</label>
-      <input type="file" id="restoreFile" accept=".json,application/json">
+      <label for="restoreFile">استرداد نسخة محفوظة من ملف (JSON)</label>
+      <input type="file" id="restoreFile" accept=".json,application/json,text/plain">
     </div>
+
+    <hr style="border:0; border-top:1px solid #e2e8e4; margin:14px 0;">
+
+    <div class="field">
+      <label for="backupTextArea">نسخ أو لصق نص النسخة الاحتياطية مباشرة (مفيد إذا لم يظهر ملف)</label>
+      <textarea id="backupTextArea" placeholder="اضغط عرض النص لنسخ بياناتك، أو الصق نص نسخة محفوظة هنا ثم اضغط استرداد من النص"></textarea>
+      <button type="button" id="showBackupTextBtn" class="btn-sec gap">عرض / تحديث نص النسخة المحفوظة</button>
+      <button type="button" id="restoreTextBtn" class="btn-main gap">استرداد نسخة محفوظة من النص</button>
+    </div>
+
     <button type="button" id="excelBtn" class="btn-sec gap">تصدير جدول Excel (.csv)</button>
   </div>
 </div>
@@ -562,7 +586,13 @@
     yObj.mode = (mode === "direct") ? "direct" : "calc";
     persist();
     draw();
-    notify(yObj.mode === "direct" ? "تم التبديل إلى: إدخال الزكاة بنفسي" : "تم التبديل إلى: حساب 2.5% من المال");
+    if (yObj.mode === "direct") {
+      try { $("directVal").focus(); } catch (e) {}
+      notify("تم تفعيل الخيار 2: اكتب مبلغ الزكاة ثم اضغط حفظ الزكاة");
+    } else {
+      try { $("wealthVal").focus(); } catch (e) {}
+      notify("تم تفعيل الخيار 1: اكتب إجمالي المال ثم اضغط حفظ الزكاة");
+    }
   }
 
   function previewCalc() {
@@ -739,10 +769,52 @@
     }
   }
 
+  function applyRestoredObject(obj) {
+    if (!obj || !obj.years) {
+      notify("بيانات النسخة الاحتياطية غير صالحة");
+      return false;
+    }
+    resetOutForm();
+    appData = {
+      currentYear: obj.currentYear || Object.keys(obj.years)[0] || "2026",
+      years: obj.years,
+      sadaqah: Array.isArray(obj.sadaqah) ? obj.sadaqah : [],
+      fitr: Array.isArray(obj.fitr) ? obj.fitr : []
+    };
+    persist();
+    draw();
+    return true;
+  }
+
   function saveBackup() {
     persist();
-    triggerFile(JSON.stringify(appData, null, 2), "zakat_backup.json", "application/json;charset=utf-8");
-    notify("تم حفظ النسخة الاحتياطية");
+    var jsonStr = JSON.stringify(appData, null, 2);
+    $("backupTextArea").value = jsonStr;
+    triggerFile(jsonStr, "zakat_backup.json", "application/json;charset=utf-8");
+    notify("تم إنشاء ملف النسخة الاحتياطية وعرض نصها أسفل الزر");
+  }
+
+  function showBackupText() {
+    persist();
+    var jsonStr = JSON.stringify(appData, null, 2);
+    $("backupTextArea").value = jsonStr;
+    notify("تم عرض نص النسخة المحفوظة، يمكنك نسخه وحفظه في الملاحظات");
+  }
+
+  function restoreFromText() {
+    var rawText = ($("backupTextArea").value || "").trim();
+    if (!rawText) {
+      notify("الصق نص النسخة المحفوظة أولاً");
+      return;
+    }
+    try {
+      var obj = JSON.parse(rawText);
+      if (applyRestoredObject(obj)) {
+        notify("تم استرداد النسخة المحفوظة بنجاح");
+      }
+    } catch (err) {
+      notify("النص الملصق ليس بصيغة نسخة احتياطية صحيحة");
+    }
   }
 
   function restoreBackup(ev) {
@@ -752,19 +824,9 @@
     reader.onload = function (e) {
       try {
         var obj = JSON.parse(e.target.result);
-        if (obj && obj.years) {
-          resetOutForm();
-          appData = {
-            currentYear: obj.currentYear || Object.keys(obj.years)[0] || "2026",
-            years: obj.years,
-            sadaqah: Array.isArray(obj.sadaqah) ? obj.sadaqah : [],
-            fitr: Array.isArray(obj.fitr) ? obj.fitr : []
-          };
-          persist();
-          draw();
-          notify("تم استرجاع النسخة الاحتياطية بنجاح");
-        } else {
-          notify("ملف النسخة الاحتياطية غير صالح");
+        if (applyRestoredObject(obj)) {
+          $("backupTextArea").value = JSON.stringify(appData, null, 2);
+          notify("تم استرداد النسخة المحفوظة من الملف بنجاح");
         }
       } catch (err) {
         notify("تعذر قراءة الملف");
@@ -776,8 +838,7 @@
 
   function csvCell(v) {
     var s = String(v === undefined || v === null ? "" : v);
-    s = s.replace(/?
-/g, " ").replace(/"/g, '""');
+    s = s.replace(/\r?\n/g, " ").replace(/"/g, '""');
     return '"' + s + '"';
   }
 
@@ -836,8 +897,7 @@
       ].map(csvCell).join(sep));
     }
 
-    var csvContent = "﻿" + lines.join("
-");
+    var csvContent = "\ufeff" + lines.join("\r\n");
     triggerFile(csvContent, "zakat_report.csv", "text/csv;charset=utf-8");
     notify("تم تصدير جدول Excel (CSV) بنجاح");
   }
@@ -868,7 +928,7 @@
     $("optCalcBtn").className = isDirect ? "opt-btn" : "opt-btn active";
     $("optDirectBtn").className = isDirect ? "opt-btn active" : "opt-btn";
     $("calcArea").className = isDirect ? "hide" : "";
-    $("directArea").className = isDirect ? "" : "hide";
+    $("directArea").className = isDirect ? "direct-box" : "direct-box hide";
 
     $("wealthVal").value = yObj.wealth ? yObj.wealth : "";
     $("directVal").value = yObj.direct ? yObj.direct : "";
@@ -948,6 +1008,8 @@
     $("addFitrBtn").addEventListener("click", addFitr);
     $("backupBtn").addEventListener("click", saveBackup);
     $("restoreFile").addEventListener("change", restoreBackup);
+    $("showBackupTextBtn").addEventListener("click", showBackupText);
+    $("restoreTextBtn").addEventListener("click", restoreFromText);
     $("excelBtn").addEventListener("click", exportToExcel);
 
     document.addEventListener("click", function (ev) {
