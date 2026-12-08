@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة الزكاة والصدقات</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+    background: #f3f5f4;
+    color: #1c2420;
+    margin: 0;
+    padding: 12px;
+    padding-bottom: 70px;
+  }
+  .wrap {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .box {
+    background: #ffffff;
+    border: 1px solid #d6ded9;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 20px;
+    margin: 0 0 6px 0;
+    color: #14532d;
+  }
+  h2 {
+    font-size: 16px;
+    margin: 0 0 10px 0;
+    color: #14532d;
+  }
+  .sub {
+    font-size: 13px;
+    color: #526059;
+    margin: 0;
+  }
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .stat {
+    background: #f7faf8;
+    border: 1px solid #e1e8e4;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat-title {
+    font-size: 12px;
+    color: #526059;
+  }
+  .stat-num {
+    font-size: 17px;
+    font-weight: bold;
+    color: #14532d;
+    margin-top: 4px;
+  }
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .nav button {
+    border: 1px solid #14532d;
+    background: #ffffff;
+    color: #14532d;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .nav button.active {
+    background: #14532d;
+    color: #ffffff;
+  }
+  .field {
+    margin-bottom: 10px;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+  input, select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #bcc7c1;
+    border-radius: 8px;
+    font-size: 15px;
+    background: #ffffff;
+  }
+  .opt-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .opt-btn {
+    flex: 1;
+    padding: 11px 8px;
+    border: 1px solid #14532d;
+    background: #ffffff;
+    color: #14532d;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .opt-btn.active {
+    background: #14532d;
+    color: #ffffff;
+  }
+  .btn-main {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #14532d;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .btn-sec {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #0f766e;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .btn-cancel {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #6b7280;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #374151;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+    margin-top: 6px;
+  }
+  .act-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .btn-edit {
+    padding: 6px 10px;
+    border: none;
+    border-radius: 6px;
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .btn-small {
+    padding: 6px 10px;
+    border: none;
+    border-radius: 6px;
+    background: #b91c1c;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .msg {
+    background: #dcfce7;
+    color: #14532d;
+    border: 1px solid #86efac;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: bold;
+    display: none;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  th, td {
+    border-bottom: 1px solid #e2e8e4;
+    padding: 8px 6px;
+    text-align: right;
+    vertical-align: middle;
+  }
+  th {
+    background: #f4f7f5;
+  }
+  .hide {
+    display: none !important;
+  }
+  .gap {
+    margin-top: 8px;
+  }
+  .edit-banner {
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    color: #1e40af;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="box">
+    <h1>حاسبة الزكاة والصدقات</h1>
+    <p class="sub">اختر طريقة حساب الزكاة أو أدخلها مباشرة، وسجل الإخراج والصدقات وزكاة الفطر.</p>
+  </div>
+
+  <div id="msgBox" class="msg"></div>
+
+  <div class="box">
+    <div class="summary">
+      <div class="stat">
+        <div class="stat-title">السنة الحالية</div>
+        <div class="stat-num" id="sYear">-</div>
+      </div>
+      <div class="stat">
+        <div class="stat-title">الزكاة المستحقة</div>
+        <div class="stat-num" id="sDue">0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-title">المدفوع</div>
+        <div class="stat-num" id="sPaid">0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-title">المتبقي</div>
+        <div class="stat-num" id="sRem">0.00</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button type="button" id="tabBtn-zakat" class="active" data-tab="zakat">زكاة المال</button>
+    <button type="button" id="tabBtn-sadaqah" data-tab="sadaqah">صدقة جارية</button>
+    <button type="button" id="tabBtn-fitr" data-tab="fitr">زكاة الفطر</button>
+    <button type="button" id="tabBtn-files" data-tab="files">نسخة احتياطية / Excel</button>
+  </div>
+
+  <div id="panel-zakat" class="box">
+    <h2>1. تحديد السنة وطريقة الزكاة (خياران)</h2>
+
+    <div class="field">
+      <label for="yearList">السنة المسجلة</label>
+      <select id="yearList"></select>
+    </div>
+
+    <div class="field">
+      <label for="newYearName">إضافة سنة جديدة</label>
+      <input type="text" id="newYearName" placeholder="مثال: 2026 أو 1448 هـ">
+      <button type="button" id="addYearBtn" class="btn-main gap">إضافة السنة</button>
+    </div>
+
+    <div class="opt-row">
+      <button type="button" id="optCalcBtn" class="opt-btn active" data-opt="calc">الخيار 1: حساب 2.5% من المال</button>
+      <button type="button" id="optDirectBtn" class="opt-btn" data-opt="direct">الخيار 2: إدخال الزكاة بنفسي</button>
+    </div>
+
+    <div id="calcArea">
+      <div class="field">
+        <label for="wealthVal">إجمالي المال</label>
+        <input type="number" id="wealthVal" inputmode="decimal" step="0.01" placeholder="اكتب إجمالي المال">
+      </div>
+      <div class="field">
+        <label for="calcPreview">الزكاة المحسوبة (2.5%)</label>
+        <input type="text" id="calcPreview" readonly value="0.00">
+      </div>
+    </div>
+
+    <div id="directArea" class="hide">
+      <div class="field">
+        <label for="directVal">مبلغ الزكاة المستحق (إدخال مباشر)</label>
+        <input type="number" id="directVal" inputmode="decimal" step="0.01" placeholder="اكتب مبلغ الزكاة مباشرة">
+      </div>
+    </div>
+
+    <button type="button" id="saveZakatBtn" class="btn-main">حفظ الزكاة</button>
+
+    <hr style="border:0; border-top:1px solid #e2e8e4; margin:16px 0;">
+
+    <h2 id="outFormTitle">2. تسجيل إخراج وخصم من الزكاة</h2>
+    <div id="editOutBanner" class="edit-banner hide">أنت الآن في وضع تعديل دفعة إخراج مسجلة</div>
+
+    <div class="field">
+      <label for="outAmount">المبلغ المخرج</label>
+      <input type="number" id="outAmount" inputmode="decimal" step="0.01" placeholder="اكتب المبلغ الذي دفعته">
+    </div>
+    <div class="field">
+      <label for="outDate">تاريخ الإخراج</label>
+      <input type="date" id="outDate">
+    </div>
+    <div class="field">
+      <label for="outNote">ملاحظة</label>
+      <input type="text" id="outNote" placeholder="اختياري">
+    </div>
+    <button type="button" id="addOutBtn" class="btn-sec">تسجيل الإخراج والخصم</button>
+    <button type="button" id="cancelOutEditBtn" class="btn-cancel hide">إلغاء التعديل</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>التاريخ</th>
+          <th>المبلغ</th>
+          <th>ملاحظة</th>
+          <th>إجراءات</th>
+        </tr>
+      </thead>
+      <tbody id="outRows"></tbody>
+    </table>
+  </div>
+
+  <div id="panel-sadaqah" class="box hide">
+    <h2>صدقة جارية (للوالد / للوالدة / عامة)</h2>
+    <div class="field">
+      <label for="sadTarget">الجهة</label>
+      <select id="sadTarget">
+        <option value="صدقة جارية للوالد">صدقة جارية للوالد</option>
+        <option value="صدقة جارية للوالدة">صدقة جارية للوالدة</option>
+        <option value="صدقة جارية عامة">صدقة جارية عامة</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="sadAmount">المبلغ</label>
+      <input type="number" id="sadAmount" inputmode="decimal" step="0.01" placeholder="اكتب المبلغ">
+    </div>
+    <div class="field">
+      <label for="sadDate">التاريخ</label>
+      <input type="date" id="sadDate">
+    </div>
+    <div class="field">
+      <label for="sadNote">تفاصيل الصدقة</label>
+      <input type="text" id="sadNote" placeholder="مثال: سقيا ماء أو كفالة أو مصحف">
+    </div>
+    <button type="button" id="addSadBtn" class="btn-main">إضافة صدقة جارية</button>
+    <p class="sub gap">إجمالي الصدقات الجارية: <strong id="sadSum">0.00</strong></p>
+    <table>
+      <thead>
+        <tr>
+          <th>التاريخ</th>
+          <th>الجهة</th>
+          <th>المبلغ</th>
+          <th>التفاصيل</th>
+          <th>حذف</th>
+        </tr>
+      </thead>
+      <tbody id="sadRows"></tbody>
+    </table>
+  </div>
+
+  <div id="panel-fitr" class="box hide">
+    <h2>زكاة الفطر</h2>
+    <div class="field">
+      <label for="fitrAmount">المبلغ</label>
+      <input type="number" id="fitrAmount" inputmode="decimal" step="0.01" placeholder="اكتب مبلغ زكاة الفطر">
+    </div>
+    <div class="field">
+      <label for="fitrDate">التاريخ</label>
+      <input type="date" id="fitrDate">
+    </div>
+    <div class="field">
+      <label for="fitrNote">عدد الأفراد / ملاحظة</label>
+      <input type="text" id="fitrNote" placeholder="مثال: عن 4 أفراد">
+    </div>
+    <button type="button" id="addFitrBtn" class="btn-main">إضافة زكاة الفطر</button>
+    <p class="sub gap">إجمالي زكاة الفطر: <strong id="fitrSum">0.00</strong></p>
+    <table>
+      <thead>
+        <tr>
+          <th>التاريخ</th>
+          <th>المبلغ</th>
+          <th>ملاحظة</th>
+          <th>حذف</th>
+        </tr>
+      </thead>
+      <tbody id="fitrRows"></tbody>
+    </table>
+  </div>
+
+  <div id="panel-files" class="box hide">
+    <h2>نسخة احتياطية وتصدير Excel</h2>
+    <button type="button" id="backupBtn" class="btn-main">حفظ نسخة احتياطية (JSON)</button>
+    <div class="field gap">
+      <label for="restoreFile">استرجاع نسخة احتياطية (JSON)</label>
+      <input type="file" id="restoreFile" accept=".json,application/json">
+    </div>
+    <button type="button" id="excelBtn" class="btn-sec gap">تصدير جدول Excel (.csv)</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var STORE_KEY = "zakat_simple_v2";
+  var memoryStore = null;
+  var editingOutIndex = null;
+
+  var appData = {
+    currentYear: "2026",
+    years: {
+      "2026": {
+        mode: "calc",
+        wealth: 0,
+        direct: 0,
+        outs: []
+      }
+    },
+    sadaqah: [],
+    fitr: []
+  };
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function parseNum(val) {
+    if (val === null || val === undefined) return NaN;
+    var s = String(val).trim();
+    s = s.replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); });
+    s = s.replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 1776); });
+    s = s.replace(/,/g, ".");
+    return parseFloat(s);
+  }
+
+  function escapeHtml(str) {
+    return String(str === undefined || str === null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function notify(text) {
+    var el = $("msgBox");
+    if (!el) return;
+    el.textContent = text;
+    el.style.display = "block";
+    try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+    clearTimeout(window._nt);
+    window._nt = setTimeout(function () {
+      el.style.display = "none";
+    }, 3500);
+  }
+
+  function persist() {
+    var serialized = JSON.stringify(appData);
+    memoryStore = serialized;
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(STORE_KEY, serialized);
+      }
+    } catch (e) {}
+  }
+
+  function loadSaved() {
+    var raw = null;
+    try {
+      if (window.localStorage) {
+        raw = window.localStorage.getItem(STORE_KEY);
+      }
+    } catch (e) {}
+    if (!raw && memoryStore) {
+      raw = memoryStore;
+    }
+    if (!raw) return;
+    try {
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.years) {
+        appData.currentYear = parsed.currentYear || Object.keys(parsed.years)[0] || "2026";
+        appData.years = parsed.years;
+        appData.sadaqah = Array.isArray(parsed.sadaqah) ? parsed.sadaqah : [];
+        appData.fitr = Array.isArray(parsed.fitr) ? parsed.fitr : [];
+        if (!appData.years[appData.currentYear]) {
+          appData.years[appData.currentYear] = { mode: "calc", wealth: 0, direct: 0, outs: [] };
+        }
+      }
+    } catch (e) {}
+  }
+
+  function money(n) {
+    var x = Number(n);
+    if (isNaN(x)) x = 0;
+    return x.toFixed(2);
+  }
+
+  function curYearObj() {
+    if (!appData.years[appData.currentYear]) {
+      appData.years[appData.currentYear] = { mode: "calc", wealth: 0, direct: 0, outs: [] };
+    }
+    var y = appData.years[appData.currentYear];
+    if (!Array.isArray(y.outs)) y.outs = [];
+    return y;
+  }
+
+  function calcDue(yObj) {
+    if (yObj.mode === "direct") {
+      return Number(yObj.direct) || 0;
+    }
+    return (Number(yObj.wealth) || 0) * 0.025;
+  }
+
+  function calcPaid(yObj) {
+    var list = yObj.outs || [];
+    var sum = 0;
+    for (var i = 0; i < list.length; i++) {
+      sum += Number(list[i].amount) || 0;
+    }
+    return sum;
+  }
+
+  function resetOutForm() {
+    editingOutIndex = null;
+    $("outAmount").value = "";
+    $("outDate").value = "";
+    $("outNote").value = "";
+    $("addOutBtn").textContent = "تسجيل الإخراج والخصم";
+    $("outFormTitle").textContent = "2. تسجيل إخراج وخصم من الزكاة";
+    $("editOutBanner").className = "edit-banner hide";
+    $("cancelOutEditBtn").className = "btn-cancel hide";
+  }
+
+  function openTab(name) {
+    var tabs = ["zakat", "sadaqah", "fitr", "files"];
+    for (var i = 0; i < tabs.length; i++) {
+      var t = tabs[i];
+      var panel = $("panel-" + t);
+      var btn = $("tabBtn-" + t);
+      if (panel) panel.className = (t === name) ? "box" : "box hide";
+      if (btn) btn.className = (t === name) ? "active" : "";
+    }
+  }
+
+  function setOption(mode) {
+    var yObj = curYearObj();
+    yObj.mode = (mode === "direct") ? "direct" : "calc";
+    persist();
+    draw();
+    notify(yObj.mode === "direct" ? "تم التبديل إلى: إدخال الزكاة بنفسي" : "تم التبديل إلى: حساب 2.5% من المال");
+  }
+
+  function previewCalc() {
+    var w = parseNum($("wealthVal").value);
+    if (isNaN(w) || w < 0) w = 0;
+    $("calcPreview").value = money(w * 0.025);
+  }
+
+  function changeYear() {
+    var sel = $("yearList");
+    if (!sel) return;
+    resetOutForm();
+    appData.currentYear = sel.value;
+    persist();
+    draw();
+  }
+
+  function addYear() {
+    var inp = $("newYearName");
+    var name = (inp.value || "").replace(/^\s+|\s+$/g, "");
+    if (!name) {
+      notify("اكتب اسم السنة أولاً");
+      return;
+    }
+    resetOutForm();
+    if (!appData.years[name]) {
+      appData.years[name] = { mode: "calc", wealth: 0, direct: 0, outs: [] };
+    }
+    appData.currentYear = name;
+    inp.value = "";
+    persist();
+    draw();
+    notify("تمت إضافة السنة: " + name);
+  }
+
+  function saveZakatBase() {
+    var yObj = curYearObj();
+    if (yObj.mode === "direct") {
+      var d = parseNum($("directVal").value);
+      if (isNaN(d) || d < 0) {
+        notify("اكتب مبلغ الزكاة بشكل صحيح");
+        return;
+      }
+      yObj.direct = d;
+      persist();
+      draw();
+      notify("تم حفظ مبلغ الزكاة المباشر: " + money(d));
+    } else {
+      var w = parseNum($("wealthVal").value);
+      if (isNaN(w) || w < 0) {
+        notify("اكتب إجمالي المال بشكل صحيح");
+        return;
+      }
+      yObj.wealth = w;
+      persist();
+      draw();
+      notify("تم حفظ المال وحساب الزكاة (2.5%): " + money(w * 0.025));
+    }
+  }
+
+  function startEditOut(idx) {
+    var yObj = curYearObj();
+    var item = yObj.outs[idx];
+    if (!item) return;
+    editingOutIndex = idx;
+    $("outAmount").value = item.amount;
+    $("outDate").value = item.date || "";
+    $("outNote").value = item.note || "";
+    $("addOutBtn").textContent = "حفظ تعديل الدفعة";
+    $("outFormTitle").textContent = "2. تعديل دفعة الإخراج";
+    $("editOutBanner").className = "edit-banner";
+    $("cancelOutEditBtn").className = "btn-cancel";
+    try { $("outFormTitle").scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+    notify("عدّل البيانات ثم اضغط على حفظ تعديل الدفعة");
+  }
+
+  function saveOut() {
+    var amt = parseNum($("outAmount").value);
+    var dt = $("outDate").value || "";
+    var nt = $("outNote").value || "";
+    if (isNaN(amt) || amt <= 0) {
+      notify("اكتب المبلغ المخرج أولاً");
+      return;
+    }
+    var yObj = curYearObj();
+    if (editingOutIndex !== null && yObj.outs[editingOutIndex]) {
+      yObj.outs[editingOutIndex] = { amount: amt, date: dt, note: nt };
+      resetOutForm();
+      persist();
+      draw();
+      notify("تم تعديل دفعة الإخراج وتحديث المتبقي");
+    } else {
+      yObj.outs.unshift({ amount: amt, date: dt, note: nt });
+      resetOutForm();
+      persist();
+      draw();
+      notify("تم تسجيل الإخراج (" + money(amt) + ") وخصمه من المتبقي");
+    }
+  }
+
+  function delOut(idx) {
+    var yObj = curYearObj();
+    yObj.outs.splice(idx, 1);
+    if (editingOutIndex === idx) {
+      resetOutForm();
+    } else if (editingOutIndex !== null && editingOutIndex > idx) {
+      editingOutIndex -= 1;
+    }
+    persist();
+    draw();
+    notify("تم حذف الدفعة");
+  }
+
+  function addSad() {
+    var tgt = $("sadTarget").value;
+    var amt = parseNum($("sadAmount").value);
+    var dt = $("sadDate").value || "";
+    var nt = $("sadNote").value || "";
+    if (isNaN(amt) || amt <= 0) {
+      notify("اكتب مبلغ الصدقة أولاً");
+      return;
+    }
+    appData.sadaqah.unshift({ target: tgt, amount: amt, date: dt, note: nt });
+    $("sadAmount").value = "";
+    $("sadNote").value = "";
+    persist();
+    draw();
+    notify("تمت إضافة الصدقة الجارية");
+  }
+
+  function delSad(idx) {
+    appData.sadaqah.splice(idx, 1);
+    persist();
+    draw();
+    notify("تم حذف الصدقة");
+  }
+
+  function addFitr() {
+    var amt = parseNum($("fitrAmount").value);
+    var dt = $("fitrDate").value || "";
+    var nt = $("fitrNote").value || "";
+    if (isNaN(amt) || amt <= 0) {
+      notify("اكتب مبلغ زكاة الفطر أولاً");
+      return;
+    }
+    appData.fitr.unshift({ amount: amt, date: dt, note: nt });
+    $("fitrAmount").value = "";
+    $("fitrNote").value = "";
+    persist();
+    draw();
+    notify("تمت إضافة زكاة الفطر");
+  }
+
+  function delFitr(idx) {
+    appData.fitr.splice(idx, 1);
+    persist();
+    draw();
+    notify("تم حذف السجل");
+  }
+
+  function triggerFile(content, filename, mime) {
+    try {
+      var blob = new Blob([content], { type: mime });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+    } catch (e) {
+      notify("التحميل غير متاح في وضع المعاينة الحالي، افتح الرابط من Safari");
+    }
+  }
+
+  function saveBackup() {
+    persist();
+    triggerFile(JSON.stringify(appData, null, 2), "zakat_backup.json", "application/json;charset=utf-8");
+    notify("تم حفظ النسخة الاحتياطية");
+  }
+
+  function restoreBackup(ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      try {
+        var obj = JSON.parse(e.target.result);
+        if (obj && obj.years) {
+          resetOutForm();
+          appData = {
+            currentYear: obj.currentYear || Object.keys(obj.years)[0] || "2026",
+            years: obj.years,
+            sadaqah: Array.isArray(obj.sadaqah) ? obj.sadaqah : [],
+            fitr: Array.isArray(obj.fitr) ? obj.fitr : []
+          };
+          persist();
+          draw();
+          notify("تم استرجاع النسخة الاحتياطية بنجاح");
+        } else {
+          notify("ملف النسخة الاحتياطية غير صالح");
+        }
+      } catch (err) {
+        notify("تعذر قراءة الملف");
+      }
+      ev.target.value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  function csvCell(v) {
+    var s = String(v === undefined || v === null ? "" : v);
+    s = s.replace(/?
+/g, " ").replace(/"/g, '""');
+    return '"' + s + '"';
+  }
+
+  function exportToExcel() {
+    var sep = ";";
+    var lines = [];
+    lines.push("sep=" + sep);
+    lines.push(["القسم", "السنة", "التاريخ", "المبلغ", "ملاحظة"].map(csvCell).join(sep));
+
+    var yKeys = Object.keys(appData.years);
+    for (var i = 0; i < yKeys.length; i++) {
+      var yk = yKeys[i];
+      var yo = appData.years[yk];
+      var d = calcDue(yo);
+      var p = calcPaid(yo);
+      var r = Math.max(0, d - p);
+      lines.push([
+        "زكاة السنة",
+        yk,
+        "-",
+        money(d),
+        "المدفوع: " + money(p) + " | المتبقي: " + money(r)
+      ].map(csvCell).join(sep));
+
+      var outs = yo.outs || [];
+      for (var j = 0; j < outs.length; j++) {
+        lines.push([
+          "إخراج زكاة",
+          yk,
+          outs[j].date || "-",
+          money(outs[j].amount),
+          outs[j].note || "-"
+        ].map(csvCell).join(sep));
+      }
+    }
+
+    for (var s = 0; s < appData.sadaqah.length; s++) {
+      var item = appData.sadaqah[s];
+      lines.push([
+        item.target || "صدقة جارية",
+        "-",
+        item.date || "-",
+        money(item.amount),
+        item.note || "-"
+      ].map(csvCell).join(sep));
+    }
+
+    for (var f = 0; f < appData.fitr.length; f++) {
+      var fItem = appData.fitr[f];
+      lines.push([
+        "زكاة الفطر",
+        "-",
+        fItem.date || "-",
+        money(fItem.amount),
+        fItem.note || "-"
+      ].map(csvCell).join(sep));
+    }
+
+    var csvContent = "﻿" + lines.join("
+");
+    triggerFile(csvContent, "zakat_report.csv", "text/csv;charset=utf-8");
+    notify("تم تصدير جدول Excel (CSV) بنجاح");
+  }
+
+  function draw() {
+    var yObj = curYearObj();
+    var due = calcDue(yObj);
+    var paid = calcPaid(yObj);
+    var rem = Math.max(0, due - paid);
+
+    $("sYear").textContent = appData.currentYear;
+    $("sDue").textContent = money(due);
+    $("sPaid").textContent = money(paid);
+    $("sRem").textContent = money(rem);
+
+    var sel = $("yearList");
+    sel.innerHTML = "";
+    var keys = Object.keys(appData.years);
+    for (var i = 0; i < keys.length; i++) {
+      var opt = document.createElement("option");
+      opt.value = keys[i];
+      opt.textContent = keys[i];
+      if (keys[i] === appData.currentYear) opt.selected = true;
+      sel.appendChild(opt);
+    }
+
+    var isDirect = (yObj.mode === "direct");
+    $("optCalcBtn").className = isDirect ? "opt-btn" : "opt-btn active";
+    $("optDirectBtn").className = isDirect ? "opt-btn active" : "opt-btn";
+    $("calcArea").className = isDirect ? "hide" : "";
+    $("directArea").className = isDirect ? "" : "hide";
+
+    $("wealthVal").value = yObj.wealth ? yObj.wealth : "";
+    $("directVal").value = yObj.direct ? yObj.direct : "";
+    $("calcPreview").value = money((Number(yObj.wealth) || 0) * 0.025);
+
+    var outBody = $("outRows");
+    outBody.innerHTML = "";
+    var outs = yObj.outs || [];
+    if (outs.length === 0) {
+      outBody.innerHTML = "<tr><td colspan='4'>لا توجد دفعات مسجلة</td></tr>";
+    } else {
+      for (var j = 0; j < outs.length; j++) {
+        outBody.innerHTML +=
+          "<tr>" +
+            "<td>" + escapeHtml(outs[j].date || "-") + "</td>" +
+            "<td>" + money(outs[j].amount) + "</td>" +
+            "<td>" + escapeHtml(outs[j].note || "-") + "</td>" +
+            "<td><div class='act-group'>" +
+              "<button type='button' class='btn-edit' data-edit-out='" + j + "'>تعديل</button>" +
+              "<button type='button' class='btn-small' data-del-out='" + j + "'>حذف</button>" +
+            "</div></td>" +
+          "</tr>";
+      }
+    }
+
+    var sadSum = 0;
+    var sadBody = $("sadRows");
+    sadBody.innerHTML = "";
+    if (appData.sadaqah.length === 0) {
+      sadBody.innerHTML = "<tr><td colspan='5'>لا توجد صدقات مسجلة</td></tr>";
+    } else {
+      for (var s = 0; s < appData.sadaqah.length; s++) {
+        var st = appData.sadaqah[s];
+        sadSum += Number(st.amount) || 0;
+        sadBody.innerHTML += "<tr><td>" + escapeHtml(st.date || "-") + "</td><td>" + escapeHtml(st.target || "-") + "</td><td>" + money(st.amount) + "</td><td>" + escapeHtml(st.note || "-") + "</td><td><button type='button' class='btn-small' data-del-sad='" + s + "'>حذف</button></td></tr>";
+      }
+    }
+    $("sadSum").textContent = money(sadSum);
+
+    var fitrSum = 0;
+    var fitrBody = $("fitrRows");
+    fitrBody.innerHTML = "";
+    if (appData.fitr.length === 0) {
+      fitrBody.innerHTML = "<tr><td colspan='4'>لا توجد سجلات لزكاة الفطر</td></tr>";
+    } else {
+      for (var f = 0; f < appData.fitr.length; f++) {
+        var ft = appData.fitr[f];
+        fitrSum += Number(ft.amount) || 0;
+        fitrBody.innerHTML += "<tr><td>" + escapeHtml(ft.date || "-") + "</td><td>" + money(ft.amount) + "</td><td>" + escapeHtml(ft.note || "-") + "</td><td><button type='button' class='btn-small' data-del-fitr='" + f + "'>حذف</button></td></tr>";
+      }
+    }
+    $("fitrSum").textContent = money(fitrSum);
+  }
+
+  function bindEvents() {
+    var tabs = ["zakat", "sadaqah", "fitr", "files"];
+    for (var i = 0; i < tabs.length; i++) {
+      (function (t) {
+        var b = $("tabBtn-" + t);
+        if (b) b.addEventListener("click", function () { openTab(t); });
+      })(tabs[i]);
+    }
+
+    $("yearList").addEventListener("change", changeYear);
+    $("addYearBtn").addEventListener("click", addYear);
+    $("optCalcBtn").addEventListener("click", function () { setOption("calc"); });
+    $("optDirectBtn").addEventListener("click", function () { setOption("direct"); });
+    $("wealthVal").addEventListener("input", previewCalc);
+    $("wealthVal").addEventListener("change", previewCalc);
+    $("saveZakatBtn").addEventListener("click", saveZakatBase);
+    $("addOutBtn").addEventListener("click", saveOut);
+    $("cancelOutEditBtn").addEventListener("click", function () {
+      resetOutForm();
+      notify("تم إلغاء التعديل");
+    });
+    $("addSadBtn").addEventListener("click", addSad);
+    $("addFitrBtn").addEventListener("click", addFitr);
+    $("backupBtn").addEventListener("click", saveBackup);
+    $("restoreFile").addEventListener("change", restoreBackup);
+    $("excelBtn").addEventListener("click", exportToExcel);
+
+    document.addEventListener("click", function (ev) {
+      var target = ev.target;
+      if (!target) return;
+      if (target.hasAttribute("data-edit-out")) {
+        startEditOut(parseInt(target.getAttribute("data-edit-out"), 10));
+      } else if (target.hasAttribute("data-del-out")) {
+        delOut(parseInt(target.getAttribute("data-del-out"), 10));
+      } else if (target.hasAttribute("data-del-sad")) {
+        delSad(parseInt(target.getAttribute("data-del-sad"), 10));
+      } else if (target.hasAttribute("data-del-fitr")) {
+        delFitr(parseInt(target.getAttribute("data-del-fitr"), 10));
+      }
+    });
+  }
+
+  loadSaved();
+  bindEvents();
+  draw();
+})();
+</script>
+</body>
+</html>
